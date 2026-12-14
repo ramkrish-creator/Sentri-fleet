@@ -1,0 +1,7 @@
+.venv/
+.sentri/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.env
+benchmark-results*.json

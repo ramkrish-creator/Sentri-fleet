@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>SENTRI Fleet · Operations</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">◈</span><span>SENTRI <b>FLEET</b></span></a>
+    <span class="tag">Synthetic environment</span>
+    <span id="link-status" class="badge neutral">Connecting</span>
+  </header>
+  <main>
+    <section id="login" class="panel login" hidden>
+      <h1>Operator sign-in</h1>
+      <p>Enter the local operator code shown in the SENTRI Fleet terminal.</p>
+      <form id="login-form"><label for="code">Operator code</label><input id="code" autocomplete="off" type="password" required><button class="primary">Open console</button></form>
+      <p id="login-status" role="alert"></p>
+    </section>
+    <div id="workspace" hidden>
+      <section class="intro">
+        <div><span class="eyebrow">FLEET CYBERSECURITY</span><h1>Operations console</h1><p>Monitor vehicle visibility, review security evidence and verify recovery after an outage.</p></div>
+        <span id="last-receipt" class="subtle">Waiting for fleet heartbeat</span>
+      </section>
+      <div id="notice" class="notice" aria-live="polite" hidden></div>
+      <section id="metrics" class="metrics" aria-label="Fleet metrics"></section>
+      <div class="grid">
+        <section class="panel">
+          <div class="panel-head"><div><h2>Fleet visibility</h2><p>Last reported vehicle and feed state</p></div></div>
+          <div id="vehicles" class="rows"></div>
+        </section>
+        <section class="panel simulator">
+          <div class="panel-head"><div><h2>Simulator</h2><p>Run a repeatable scenario on a virtual truck</p></div></div>
+          <form id="scenario-form">
+            <div class="form-row">
+              <label>Scenario<select id="scenario"><option value="incident">Corroborated incident</option><option value="maintenance">Planned maintenance</option><option value="unknown">Unknown profile</option><option value="stale">Stale context</option><option value="shared">Shared provenance</option><option value="clock">Degraded clock</option><option value="integrity">Context integrity failure</option><option value="shift">Timing drift</option><option value="normal">Normal operation</option></select></label>
+              <label>Vehicle<select id="vehicle"><option>TRK-101</option><option>TRK-202</option><option>TRK-303</option></select></label>
+            </div>
+            <button class="primary" type="submit">Run scenario</button>
+          </form>
+          <div class="control-row">
+            <button type="button" id="uplink">Disconnect uplink</button>
+            <button type="button" id="pause">Pause monitor</button>
+            <button type="button" id="duplicate">Resubmit last signed event</button>
+          </div>
+          <details><summary>Seed and edge evidence</summary>
+            <form id="seed-form"><label>Seed<input id="seed" type="number" value="410" min="0" max="1000000"></label><button>Set seed</button></form>
+            <div id="edge-recent"></div>
+          </details>
+          <p id="edge-receipt" class="subtle"></p>
+        </section>
+      </div>
+      <div class="grid investigation">
+        <section class="panel">
+          <div class="panel-head"><div><h2>Incident queue</h2><p>Verified cases and review requests</p></div><span id="case-count" class="tag"></span></div>
+          <div class="filters"><label>Vehicle<select id="vehicle-filter"><option value="">All vehicles</option><option>TRK-101</option><option>TRK-202</option><option>TRK-303</option></select></label><label>Disposition<select id="status-filter"><option value="">All dispositions</option><option value="open">Open</option><option value="acknowledged">Acknowledged</option><option value="resolved">Resolved</option></select></label><label>Severity<select id="severity-filter"><option value="">All severities</option><option value="high">High</option><option value="medium">Medium</option></select></label></div>
+          <div id="cases" class="rows"></div>
+        </section>
+        <section class="panel" id="case-panel"><div class="panel-head"><div><h2>Case details</h2><p>Evidence, disposition and incident history</p></div></div><div id="detail"></div></section>
+      </div>
+      <section class="panel"><div class="panel-head"><div><h2>Audit trail</h2><p>Signed ingest, duplicate checks and operator actions</p></div></div><div id="audit" class="rows compact"></div></section>
+    </div>
+  </main>
+</body>
+</html>

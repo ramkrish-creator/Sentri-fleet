@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "calibration_seed": 410,
+  "benchmark_seed": 831,
+  "scenarios": {
+    "normal": "routine",
+    "maintenance": "expected",
+    "incident": "corroborated",
+    "unknown": "review",
+    "stale": "review",
+    "shared": "review",
+    "clock": "review",
+    "integrity": "integrity",
+    "shift": "review"
+  }
+}

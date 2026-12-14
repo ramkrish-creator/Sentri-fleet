@@ -1,0 +1,7 @@
+{
+  "version":"0.2.0",
+  "configurations":[
+    {"name":"SENTRI Fleet API","type":"debugpy","request":"launch","module":"sentri","args":["serve","fleet"],"python":"${workspaceFolder}\\.venv\\Scripts\\python.exe","console":"integratedTerminal"},
+    {"name":"SENTRI Edge monitor","type":"debugpy","request":"launch","module":"sentri","args":["serve","edge"],"python":"${workspaceFolder}\\.venv\\Scripts\\python.exe","console":"integratedTerminal"}
+  ]
+}

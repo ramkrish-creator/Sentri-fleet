@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label":"SENTRI: Setup","type":"process","command":"powershell.exe","args":["-NoProfile","-File","${workspaceFolder}\\scripts\\setup.ps1"],"problemMatcher":[]},
+    {"label":"SENTRI: Setup with installed packages","type":"process","command":"powershell.exe","args":["-NoProfile","-File","${workspaceFolder}\\scripts\\setup.ps1","-UseInstalledPackages"],"problemMatcher":[]},
+    {"label":"SENTRI: Start","type":"process","command":"${workspaceFolder}\\.venv\\Scripts\\python.exe","args":["-m","sentri","start"],"problemMatcher":[]},
+    {"label":"SENTRI: Stop","type":"process","command":"${workspaceFolder}\\.venv\\Scripts\\python.exe","args":["-m","sentri","stop"],"problemMatcher":[]},
+    {"label":"SENTRI: Restart edge","type":"process","command":"${workspaceFolder}\\.venv\\Scripts\\python.exe","args":["-m","sentri","restart-edge"],"problemMatcher":[]},
+    {"label":"SENTRI: Test","type":"process","command":"${workspaceFolder}\\.venv\\Scripts\\python.exe","args":["-m","unittest","discover","-s","tests","-v"],"group":"test","problemMatcher":[]},
+    {"label":"SENTRI: Benchmark","type":"process","command":"${workspaceFolder}\\.venv\\Scripts\\python.exe","args":["-m","benchmarks.run","--output","benchmark-results.json"],"problemMatcher":[]}
+  ]
+}
