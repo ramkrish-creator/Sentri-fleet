@@ -5,3 +5,4 @@ __pycache__/
 *.py[cod]
 .env
 benchmark-results*.json
+docs/demo_vid.mp4
