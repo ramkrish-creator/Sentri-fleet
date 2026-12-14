@@ -1,72 +1,127 @@
 # SENTRI Fleet
 
-A local, simulation-first cybersecurity console for three commercial vehicles. SENTRI identifies timing changes, checks independent dispatch evidence, preserves signed incidents during uplink loss and gives operators a verified case history.
+**A simulation-first security layer for fleet operations when connectivity is unreliable.**
 
-## Start in VS Code
+SENTRI Fleet monitors timing patterns across three fictional vehicles, checks anomalies against independently signed dispatch context, and creates tamper-evident incident records. When the uplink is unavailable, signed evidence is queued locally and delivered after connectivity returns.
 
-Open this folder in VS Code. Run **Terminal → Run Task → SENTRI: Start**. The terminal prints the dashboard URL and your local operator code. The dashboard runs at [http://127.0.0.1:8000](http://127.0.0.1:8000). Enter the printed code on the sign-in screen.
+> **HackZ'26 track alignment:** Supply Chain, Logistics & Product Authenticity Security. SENTRI focuses on the *fleet logistics and evidence-integrity* part of this track; it does not claim to authenticate physical products or cargo.
 
-Use **SENTRI: Setup** on a new machine before starting. On this laptop, the environment was created with the installed versions of the pinned Python packages. Use Python 3.12 if setting up a fresh environment.
+## SENTRI Fleet — Implementation Demo
 
-~~~powershell
-.\scripts\setup.ps1
-.\scripts\start.ps1
-.\scripts\test.ps1
-.\scripts\demo.ps1
-.\scripts\stop.ps1
-~~~
+A 4 min 21 sec walkthrough of fleet monitoring, incident corroboration, operator actions, offline evidence preservation, and recovery.
 
-If the exact pinned packages are already installed, use `.\scripts\setup.ps1 -UseInstalledPackages` when creating a fresh virtual environment. Without using PowerShell scripts:
+https://github.com/user-attachments/assets/1b34e675-a4d0-47b0-845f-5bd654a1481e
 
-~~~powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m sentri start
-~~~
+[Architecture & threat model](docs/architecture.md) · [Demo walkthrough](docs/demo.md) · [Verification results](docs/verification.md)
 
-For an environment already configured, use `.\.venv\Scripts\python.exe -m sentri operator-code` to retrieve the local code. `stop` stops the managed processes and keeps state. `restart-edge` restarts only Edge. The desktop integration uses the VS Code tasks. The optional debugger configurations require the Python Debugger extension, and can be used after stopping the managed service on the corresponding port.
+## Why this matters
 
-## Run the demo
+A delayed or unusual vehicle event is not automatically malicious: planned maintenance, incomplete observations, and network outages can all affect what a fleet operator sees. At the same time, dispatch decisions and incident records need to remain verifiable when reports arrive late, are retried, or are delivered more than once.
 
-Start with **Planned maintenance** and **Corroborated incident** for TRK-101. The maintenance window explains timing variation. The corroborated case has evidence from both domains. Open the case, acknowledge it and optionally hold the displayed analytics copy. The Edge monitor continues collecting and the application shows the reason and transition in audit.
+SENTRI demonstrates a small, local-first design for that problem: **detect a deviation, corroborate it with separate evidence, preserve a signed record, and reconcile it safely when the connection comes back.**
 
-Next, disconnect the uplink in the Simulator, run another corroborated incident and inspect the pending row under **Seed and edge evidence**. Run the **SENTRI: Restart edge** task, then reconnect and resubmit the signed incident. One Fleet case remains for the delivery. Use **Unknown profile** to show abstention. See [the five-minute demo](docs/demo_vid.mp4).
+## What SENTRI does
 
-## Verify locally
+1. **Observes fleet activity.** A simulator produces telemetry for three fictional trucks. Edge evaluates timing windows and coverage rather than treating every deviation as an incident.
+2. **Corroborates before escalating.** Edge checks the observation against separately signed dispatch context. Planned maintenance can explain a timing change; a corroborated deviation can become a review case.
+3. **Preserves evidence offline.** Edge signs each incident with Ed25519 and commits it to a SQLite outbox with a monotonic sequence. A simulated uplink outage does not discard the queued event.
+4. **Verifies on receipt.** Fleet verifies the signed event before storing it. Delivery is idempotent: a retry returns the existing receipt, while an identity conflict is rejected and audited.
+5. **Keeps the operator in the loop.** Operators can review, acknowledge, hold or release the analytics feed, and inspect the resulting audit trail. Uncertain profiles remain review requests instead of being forced into a confident classification.
 
-~~~powershell
+## Five-minute judge walkthrough
+
+The repository includes a scripted walkthrough and a recorded demo. To reproduce the main flow locally:
+
+| Demo moment | What to look for |
+|---|---|
+| Fleet overview | Three synthetic trucks and their observation status. |
+| Planned maintenance vs. corroborated incident | The same vehicle can show a benign, explained timing change or a corroborated review case. Open the case to inspect its evidence. |
+| Operator action | Acknowledge the case, hold the analytics copy, then release it. The audit trail records the operator action while Edge continues monitoring. |
+| Uplink outage and recovery | Disconnect the simulated uplink, create an incident, and inspect its pending signed event. Restart Edge, reconnect, and resubmit. Fleet should retain one case and suppress the duplicate delivery. |
+| Unknown profile | SENTRI raises a review request and exposes the uncertainty/coverage reason rather than inventing a confident result. |
+| Evidence verification | Export a case and run `python -m sentri verify-export <path-to-evidence.json>`. |
+
+The detailed, timestamped sequence is in [docs/demo.md](docs/demo.md).
+
+## How the security boundary works
+
+```mermaid
+flowchart TD
+  A["Synthetic vehicle observations"] --> B["Edge timing windows and policy"]
+  C["Independently signed dispatch context"] --> B
+  B --> D["Ed25519-signed SQLite outbox"]
+  D -->|"Authenticated loopback delivery"| E["Fleet signature verification"]
+  E --> F["Case, receipt and evidence database"]
+  F --> G["Operator dashboard and audit trail"]
+```
+
+Security is part of the data path, not just a dashboard feature:
+
+- Dispatch context and Edge incident envelopes use separate signing responsibilities.
+- Fleet verifies an Edge signature before accepting an event into its case store.
+- The persistent outbox and sequence tracking support retry after a simulated outage.
+- Duplicate deliveries are idempotent; conflicting signed identities are rejected and audited.
+- Operator actions require a local session, a reason, and same-origin mutation checks.
+- Optional model-assisted summaries do not make detection or response decisions. Grounded templates remain available when no model is configured or model output is unsupported.
+
+See the [architecture and defensive threat model](docs/architecture.md) for trust boundaries and failure handling.
+
+## Run locally on Windows
+
+**Prerequisites:** Python 3.12 and PowerShell. VS Code is recommended because the project includes convenient SENTRI tasks.
+
+1. Clone the repository and open its folder in VS Code.
+2. In a PowerShell terminal, create the environment and install the pinned dependencies:
+
+   ```powershell
+   py -3.12 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   ```
+
+3. Start the local services:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m sentri start
+   ```
+
+4. Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Use the operator code printed by the start command. To retrieve it again:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m sentri operator-code
+   ```
+
+Alternatively, use **Terminal → Run Task → SENTRI: Setup** on a new machine, followed by **SENTRI: Start**. The task-based workflow also provides **SENTRI: Restart edge** for the offline recovery demonstration.
+
+## Verify the implementation
+
+Run the automated and process-level checks with the project interpreter:
+
+```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\python.exe -m tests.process_demo
-.\.venv\Scripts\python.exe -m tests.browser_smoke
 .\.venv\Scripts\python.exe -m benchmarks.run --output benchmark-results.json
-.\.venv\Scripts\python.exe -m sentri verify-export C:\path\to\evidence.json
-~~~
+```
 
-The process check creates its own temporary state and ports. The browser smoke test needs a local Chromium installation and permission to launch a fresh temporary headless profile. Use `--browser` with an executable path to choose another installed Chromium browser. See [the verified results](docs/verification.md).
+The recorded Windows verification reports **12 automated tests passed**. The synthetic benchmark used 128 intervals (seed 831), measured **1,500 observations/second** and **17.62 ms p95** from window evaluation through local journal commit. The process test recovered 96 queued events and suppressed one repeated delivery. These are measurements of this local synthetic prototype, not claims about a production fleet.
 
-## Configuration and troubleshooting
+The browser smoke test and live Ollama inference were not verified in the recorded run. The browser test stopped during browser startup, and the application uses grounded template summaries when no model is configured. See [docs/verification.md](docs/verification.md) for the exact verification status.
 
-| Setting | Default and behaviour |
-|---|---|
-| `SENTRI_FLEET_PORT` | 8000, loopback dashboard and Fleet ingest |
-| `SENTRI_EDGE_PORT` | 8001, loopback Edge service |
-| `SENTRI_STATE` | `.sentri/` in this folder. Stores separate Edge and Fleet databases, keys, settings and service logs. Keep private. |
-| `SENTRI_MODEL` | Unset. The app uses grounded template summaries. |
-| `SENTRI_MODEL_PORT` | 11434 for an optional installed Ollama model on loopback. |
+## Technology
 
-When changing ports or model settings, stop and start the app from the same configured PowerShell session. Use `$env:SENTRI_FLEET_PORT = '8080'` and `$env:SENTRI_EDGE_PORT = '8081'` if the defaults are busy. Never use externally bound URLs for this local demo. `.sentri/logs/edge.log` and `.sentri/logs/fleet.log` contain service startup and errors. Restarting Edge preserves queued records and the simulated link state. Use `link online` or the console to resume delivery.
+- **Python 3.12** — application and simulation logic
+- **FastAPI + Uvicorn** — local Fleet and Edge services
+- **SQLite** — persistent incident state, receipts, audit records and offline outbox
+- **Ed25519 / `cryptography`** — signed dispatch context and incident evidence
+- **Pydantic** — typed records and validation
+- **HTML/JavaScript dashboard** — local operator workflow
+- **PowerShell + VS Code tasks** — Windows setup and demo orchestration
 
-To try model-assisted ordering, make a local model available in Ollama, set `$env:SENTRI_MODEL = 'your-installed-model'`, restart Fleet and create a new incident. Existing summaries remain as recorded. Failed or unsupported model output keeps a deterministic summary. No model installation is required for the demo.
+## Scope and limitations
 
-### Signed profile updates
+SENTRI is a **simulation-first prototype**. Its vehicles and event streams are synthetic; services communicate over loopback HTTP with a local service secret. It is not connected to real vehicles, does not control vehicles, and does not establish road-safety readiness, regulatory compliance, or physical cargo authenticity.
 
-~~~powershell
-.\.venv\Scripts\python.exe -m sentri sign-bundle 2 profile-v2.json --threshold 320
-.\.venv\Scripts\python.exe -m sentri install-bundle profile-v2.json
-.\.venv\Scripts\python.exe -m sentri rollback 1
-~~~
+A real deployment would need authorised vehicle/dispatch integrations, protected device keys, independent OS/process isolation, mutual TLS between machines, a designed retention policy, operational monitoring, and appropriate security, privacy and safety assessments. The current demo is intended to make the trust model and offline evidence workflow inspectable—not to imply those production controls already exist.
 
-Version 1 is the built-in baseline. Create updates from reviewed local configurations. Installation checks the signature and monotonic release history. Rollback is explicit and audited in the Edge database.
+---
 
-[Architecture and threat model](docs/architecture.md) · [Original implementation workflow](workflow.md)
-
+**Project:** SENTRI Fleet · **Repository:** [ramkrish-creator/Sentri-fleet](https://github.com/ramkrish-creator/Sentri-fleet)
