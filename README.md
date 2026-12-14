@@ -30,7 +30,7 @@ For an environment already configured, use `.\.venv\Scripts\python.exe -m sentri
 
 Start with **Planned maintenance** and **Corroborated incident** for TRK-101. The maintenance window explains timing variation. The corroborated case has evidence from both domains. Open the case, acknowledge it and optionally hold the displayed analytics copy. The Edge monitor continues collecting and the application shows the reason and transition in audit.
 
-Next, disconnect the uplink in the Simulator, run another corroborated incident and inspect the pending row under **Seed and edge evidence**. Run the **SENTRI: Restart edge** task, then reconnect and resubmit the signed incident. One Fleet case remains for the delivery. Use **Unknown profile** to show abstention. See [the five-minute demo](docs/demo.md).
+Next, disconnect the uplink in the Simulator, run another corroborated incident and inspect the pending row under **Seed and edge evidence**. Run the **SENTRI: Restart edge** task, then reconnect and resubmit the signed incident. One Fleet case remains for the delivery. Use **Unknown profile** to show abstention. See [the five-minute demo](docs/demo_vid.mp4).
 
 ## Verify locally
 
